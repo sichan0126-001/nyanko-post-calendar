@@ -158,8 +158,9 @@
       <input type="file" id="importFile" accept=".json" hidden>
     </label>
     <button class="btn ghost" id="backupBtn">バックアップを保存</button>
-    <button class="btn primary" id="museBtn">Muse用の指示書を書き出す</button>
+    <button class="btn ghost" id="museBtn">Muse用の指示書を書き出す</button>
     <button class="btn ghost" id="copyBtn">Museに送る文をコピー</button>
+    <button class="btn primary" id="icsBtn">スマホのカレンダーに入れる（.ics）</button>
   </div>
   <p class="hint">記録はこの端末のブラウザに保存されます（localStorage）。別の端末に移すときは「バックアップを保存」→ 移した先で「読み込む」。</p>
 </div>
@@ -477,6 +478,33 @@ document.querySelectorAll('#f-muse .opt').forEach(b=>b.onclick=()=>{curMuse=b.da
       try{document.execCommand('copy'); $('#copyBtn').textContent='コピーしました';}catch(err){ alert('コピーできない環境です。「書き出す」からファイルを保存してください'); }
       ta.remove(); setTimeout(()=>{$('#copyBtn').textContent='Museに送る文をコピー';},1800);
     }
+  };
+
+  $('#icsBtn').onclick=()=>{
+    const y=view.getFullYear(), m=view.getMonth();
+    const list=posts.filter(p=>{const d=parse(p.date); return d.getFullYear()===y && d.getMonth()===m && p.status!=='skipped';})
+      .sort((a,b)=>a.date.localeCompare(b.date));
+    if(!list.length){ alert('この月に投稿がありません'); return; }
+    const z=n=>String(n).padStart(2,'0');
+    const stamp=(()=>{const d=new Date(); return d.getUTCFullYear()+z(d.getUTCMonth()+1)+z(d.getUTCDate())+'T'+z(d.getUTCHours())+z(d.getUTCMinutes())+'00Z';})();
+    const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//nyankogurashi//post-calendar//JA','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+    list.forEach(p=>{
+      const d=parse(p.date);
+      const ds=`${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}`;
+      const sum=('【投稿】'+(p.title||'（未設定）')+'（'+CATS[p.cat].name+'）').replace(/[,;\\]/g,' ');
+      const desc=('形式：'+p.fmt+'／カテゴリ：'+CATS[p.cat].name+(p.status==='posted'?'／投稿済み':'')+(p.memo?'／メモ：'+p.memo.replace(/\n/g,' '):'')).replace(/[,;\\]/g,' ');
+      L.push('BEGIN:VEVENT');
+      L.push('UID:'+p.id+'-'+ds+'@nyanko-calendar');
+      L.push('DTSTAMP:'+stamp);
+      L.push('DTSTART:'+ds+'T010000Z');
+      L.push('DTEND:'+ds+'T011500Z');
+      L.push('SUMMARY:'+sum);
+      L.push('DESCRIPTION:'+desc);
+      L.push('BEGIN:VALARM'); L.push('TRIGGER:-PT60M'); L.push('ACTION:DISPLAY'); L.push('DESCRIPTION:投稿の時間です'); L.push('END:VALARM');
+      L.push('END:VEVENT');
+    });
+    L.push('END:VCALENDAR');
+    download(`投稿予定 ${y}年${m+1}月.ics`, L.join('\r\n'), 'text/calendar;charset=utf-8');
   };
 
   buildCatOpts(); renderLegend(); render();
