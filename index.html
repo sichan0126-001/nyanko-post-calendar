@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#6B4F3A">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -103,6 +104,17 @@
   .mitem .meta{font-size:11px; color:var(--muted); font-weight:400; margin-top:2px}
   .mitem.done{opacity:.6}
   .mitem.done .txt{text-decoration:line-through}
+  .notice{background:#FFF4E5;border:1px solid #E8C79A;border-radius:10px;padding:8px 12px;font-size:11.5px;color:#7A5320;margin-top:12px}
+  .today{background:#fff;border:1px solid var(--line);border-left:6px solid var(--pink);border-radius:14px;padding:12px 14px;margin-top:16px}
+  .today h3{font-size:12px;color:var(--brown);margin:0 0 6px;font-weight:700;letter-spacing:.04em}
+  .today .big{font-size:16px;font-weight:700;line-height:1.45}
+  .today .meta{font-size:12px;color:var(--muted);margin-top:3px}
+  .today .none{font-size:13px;color:var(--muted)}
+  .today .acts{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+  .today .btn{padding:7px 13px;font-size:12.5px}
+  .searchbar{display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}
+  .searchbar input{max-width:280px}
+  .timeb{font-size:10.5px;color:var(--muted);margin-right:4px}
   .tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   @media(max-width:700px){
     .stats{grid-template-columns:repeat(2,1fr)}
@@ -133,11 +145,20 @@
     </div>
   </header>
 
+  <div class="notice">このページは公開URLです。未公開の企画、お客様の氏名・連絡先・物件の詳細は入力しないでください。記録はこの端末のブラウザに保存されます。</div>
+
+  <div class="today" id="today"></div>
+
   <div class="stats">
     <div class="stat"><b id="s-posted">0</b><span>投稿済み</span></div>
     <div class="stat"><b id="s-planned">0</b><span>この月の予定</span></div>
     <div class="stat"><b id="s-rate">0%</b><span>消化率</span></div>
     <div class="stat"><b id="s-total">0</b><span>登録数</span></div>
+  </div>
+
+  <div class="searchbar">
+    <input type="text" id="q" placeholder="タイトルで検索" aria-label="タイトルで検索">
+    <button class="btn ghost" id="clearQ">解除</button>
   </div>
 
   <div class="legend" id="legend"></div>
@@ -173,6 +194,10 @@
       <div>
         <label class="fl" for="f-date">日付</label>
         <input type="date" id="f-date">
+      </div>
+      <div>
+        <label class="fl" for="f-time">投稿時間</label>
+        <input type="text" id="f-time" placeholder="19:00" inputmode="numeric">
       </div>
       <div>
         <label class="fl" for="f-fmt">形式</label>
@@ -223,41 +248,66 @@
     kashi:  {name:'賃貸ノウハウ', color:'#AEDDF1', dow:1},
     reno:   {name:'猫リノベ・DIY', color:'#F2EDA2', dow:3},
     bukken: {name:'物件・ルームツアー', color:'#F7D7D5', dow:5},
-    baibai: {name:'売買・相談／特集', color:'#BAE8C7', dow:0}
+    baibai: {name:'売買・相談／特集', color:'#BAE8C7', dow:0},
+    jiko:   {name:'自己紹介・固定', color:'#EFE3D2', dow:-1}
   };
-  const KEY='nyanko_ig_calendar_v1';
   const seed = [
-    ['2026-12-07','kashi','カルーセル','「猫可」の表示だけでは、足りません。'],
-    ['2026-12-09','reno','リール','キャットウォークは、本当に必要か。'],
-    ['2026-12-11','bukken','リール','猫2匹と、南向きの2LDK。'],
-    ['2026-12-13','baibai','カルーセル','猫のための家を買う前に、3つの数字。'],
-    ['2026-12-14','kashi','カルーセル','断られる理由は、条件に書いてあります。'],
-    ['2026-12-16','reno','リール','予算別・猫リノベの3プラン。'],
-    ['2026-12-18','bukken','リール','1Kで猫2匹、暮らせるのか。'],
-    ['2026-12-20','baibai','カルーセル','中古戸建てを猫仕様にする費用。'],
-    ['2026-12-21','kashi','カルーセル','退去で揉める7つのこと。'],
-    ['2026-12-23','reno','リール','網戸、張り替えていますか。'],
-    ['2026-12-25','bukken','リール','梅田まで15分、猫と暮らす部屋。'],
-    ['2026-12-27','baibai','カルーセル','価格の見方、3つの目線。'],
-    ['2026-12-28','kashi','カルーセル','冬の寒さと、猫の定位置。'],
-    ['2026-12-30','reno','リール','角部屋で、猫3匹。'],
-    ['2027-01-01','bukken','リール','トイレの位置で、暮らしが変わる。'],
-    ['2027-01-03','baibai','カルーセル','福岡で暮らす、という選択。']
+    ['2026-12-09','jiko','カルーセル','自己紹介カルーセル（猫がいるから、部屋を諦める？）','posted','19:00','https://www.instagram.com/p/DguaffQjtzd/'],
+    ['2026-12-11','kashi','カルーセル','「猫可」の表示だけでは、足りません。','planned','19:00',''],
+    ['2026-12-13','baibai','カルーセル','猫のための家を買う前に、3つの数字。','planned','19:00',''],
+    ['2026-12-16','reno','リール','賃貸DIY特集 キャットタワー編','planned','19:00',''],
+    ['2026-12-18','bukken','リール','1Kで猫2匹、暮らせるのか。','planned','19:00',''],
+    ['2026-12-20','baibai','カルーセル','中古戸建てを猫仕様にする費用。','planned','19:00',''],
+    ['2026-12-21','kashi','カルーセル','退去で揉める7つのこと。','planned','19:00',''],
+    ['2026-12-23','reno','リール','網戸、張り替えていますか。','planned','19:00',''],
+    ['2026-12-25','bukken','リール','梅田まで15分、猫と暮らす部屋。','planned','19:00',''],
+    ['2026-12-27','baibai','カルーセル','価格の見方、3つの目線。','planned','19:00',''],
+    ['2026-12-28','kashi','カルーセル','冬の寒さと、猫の定位置。','planned','19:00',''],
+    ['2026-12-30','reno','リール','角部屋で、猫3匹。','planned','19:00',''],
+    ['2027-01-01','bukken','リール','トイレの位置で、暮らしが変わる。','planned','19:00',''],
+    ['2027-01-03','baibai','カルーセル','福岡で暮らす、という選択。','planned','19:00','']
   ];
 
+  const KEY='nyanko_ig_calendar_v2';
+  const OLDKEY='nyanko_ig_calendar_v1';
+
+  function seedToPost(s,i){
+    return {id:'s'+i, date:s[0], cat:s[1], fmt:s[2], title:s[3], status:s[4]||'planned', time:s[5]||'19:00', url:s[6]||'', memo:s[7]||''};
+  }
+  function load(){
+    let base=null;
+    try{
+      const raw=localStorage.getItem(KEY);
+      if(raw) base=JSON.parse(raw);
+      else{
+        const old=localStorage.getItem(OLDKEY);
+        if(old) base=JSON.parse(old);
+      }
+    }catch(e){ base=null; }
+    if(!Array.isArray(base)) base=[];
+    // merge seed items that are missing (by date+title)
+    seed.forEach((sd,i)=>{
+      const has=base.some(p=>p.date===sd[0] && (p.title||'').trim()===(sd[3]||'').trim());
+      if(!has){
+        const p=seedToPost(sd,i);
+        // if a post already sits on that date from the old seed, keep it and add this one too
+        base.push(p);
+      }
+    });
+    return base;
+  }
   let posts = load();
   let view = new Date(2026,11,1);
   let editing = null;
   let filter = new Set(Object.keys(CATS));
+  let query = '';
 
-  function load(){
-    try{
-      const raw=localStorage.getItem(KEY);
-      if(raw) return JSON.parse(raw);
-    }catch(e){}
-    return seed.map((s,i)=>({id:'s'+i, date:s[0], cat:s[1], fmt:s[2], title:s[3], status:'planned', url:'', memo:''}));
-  }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(posts)); }catch(e){} }
+
+  function seedMigrate(){
+    // called once at boot so the new seed lands in storage too
+    save();
+  }
 
   const $=s=>document.querySelector(s);
   const pad=n=>String(n).padStart(2,'0');
@@ -273,6 +323,37 @@
       b.onclick=()=>{ filter.has(k)?filter.delete(k):filter.add(k); renderLegend(); render(); };
       el.appendChild(b);
     });
+  }
+
+  function matches(p){
+    if(!query) return true;
+    return (p.title||'').toLowerCase().includes(query.toLowerCase());
+  }
+
+  function renderToday(){
+    const el=$('#today');
+    const todayStr=ymd(new Date());
+    const todayPosts=posts.filter(p=>p.date===todayStr).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+    let target=todayPosts;
+    let label='今日の投稿';
+    if(!target.length){
+      const future=posts.filter(p=>p.date>todayStr && p.status!=='skipped').sort((a,b)=>a.date.localeCompare(b.date));
+      if(future.length){ target=[future[0]]; label='次の投稿'; }
+    }
+    if(!target.length){ el.innerHTML='<h3>今日の投稿</h3><p class="none">予定はありません。「＋ 投稿を追加」から入れてください。</p>'; return; }
+    const p=target[0];
+    const d=parse(p.date);
+    const done=p.status==='posted';
+    el.innerHTML=`<h3>${label}</h3>
+      <div class="big">${done?'✓ ':''}${escapeHtml(p.title||'(無題)')}</div>
+      <div class="meta">${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）${p.time||'19:00'}・${CATS[p.cat].name}・${p.fmt}${p.url?'・<a href="'+p.url+'" target="_blank" rel="noopener">投稿を見る</a>':''}</div>
+      <div class="acts">
+        ${done?'':'<button class="btn primary" id="tDone">投稿済みにする</button>'}
+        <button class="btn ghost" id="tEdit">開いて編集</button>
+      </div>`;
+    const doneBtn=$('#tDone');
+    if(doneBtn) doneBtn.onclick=()=>{ p.status='posted'; save(); render(); };
+    $('#tEdit').onclick=()=>openEditor(p);
   }
 
   function render(){
@@ -295,7 +376,7 @@
       el.className='cell'+(c.out?' out':'');
       const ds=ymd(c.d);
       if(ds===todayStr) el.classList.add('today');
-      const list=posts.filter(p=>p.date===ds && filter.has(p.cat)).sort((a,b)=>a.cat.localeCompare(b.cat));
+      const list=posts.filter(p=>p.date===ds && filter.has(p.cat) && matches(p)).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
       el.innerHTML=`<div class="d"><b>${c.d.getDate()}</b><button class="add" title="この日に追加" aria-label="この日に追加">＋</button></div><div class="dots"></div><div class="cards"></div>`;
       const dots=el.querySelector('.dots');
       const cards=el.querySelector('.cards');
@@ -308,7 +389,7 @@
         card.className=`card cat-${p.cat}${p.status==='posted'?' posted':''}`;
         const mark = p.status==='posted'?'✓ ':p.status==='skipped'?'– ':'';
         card.innerHTML=`<div class="t">${mark}${escapeHtml(p.title||'(無題)')}</div>
-          <div class="m"><span>${p.fmt}</span>${p.status==='posted'?'<span class="ok">投稿済み</span>':''}${p.muse?'<span>Muse</span>':''}</div>`;
+          <div class="m"><span class="timeb">${p.time||'19:00'}</span><span>${p.fmt}</span>${p.status==='posted'?'<span class="ok">投稿済み</span>':''}${p.muse?'<span>Muse</span>':''}</div>`;
         card.onclick=ev=>{ev.stopPropagation(); openEditor(p);};
         cards.appendChild(card);
       });
@@ -329,7 +410,7 @@
       it.className='mitem'+(p.status==='posted'?' done':'');
       it.style.borderLeftColor=CATS[p.cat].color;
       it.innerHTML=`<div class="txt">${p.status==='posted'?'✓ ':p.status==='skipped'?'– ':''}${escapeHtml(p.title||'(無題)')}
-        <div class="meta">${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）・${CATS[p.cat].name}・${p.fmt}${p.muse?'・Muse':''}</div></div>`;
+        <div class="meta">${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）${p.time||'19:00'}・${CATS[p.cat].name}・${p.fmt}${p.muse?'・Muse':''}</div></div>`;
       it.onclick=()=>openEditor(p);
       ml.appendChild(it);
     });
@@ -340,6 +421,8 @@
     $('#s-planned').textContent=inMonth.filter(p=>p.status==='planned').length;
     $('#s-total').textContent=inMonth.length;
     $('#s-rate').textContent=inMonth.length? Math.round(posted/inMonth.length*100)+'%':'0%';
+
+    renderToday();
   }
 
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -369,6 +452,7 @@
     curCat=editing.cat; curStatus=editing.status; curMuse=!!editing.muse;
     $('#sheetTitle').textContent = p ? '投稿を編集' : '投稿を追加';
     $('#f-date').value=editing.date;
+    $('#f-time').value=editing.time||'19:00';
     $('#f-fmt').value=editing.fmt;
     $('#f-title').value=editing.title;
     $('#f-url').value=editing.url||'';
@@ -389,7 +473,7 @@ document.querySelectorAll('#f-muse .opt').forEach(b=>b.onclick=()=>{curMuse=b.da
 
   $('#saveBtn').onclick=()=>{
     const data={date:$('#f-date').value||ymd(new Date()), cat:curCat, fmt:$('#f-fmt').value,
-      title:$('#f-title').value.trim(), status:curStatus, muse:curMuse, url:$('#f-url').value.trim(), memo:$('#f-memo').value.trim()};
+      title:$('#f-title').value.trim(), status:curStatus, muse:curMuse, url:$('#f-url').value.trim(), memo:$('#f-memo').value.trim(), time:($('#f-time').value.trim()||'19:00')};
     if(editing.id){
       const i=posts.findIndex(p=>p.id===editing.id); if(i>=0) posts[i]={...posts[i],...data};
     }else{
@@ -426,35 +510,43 @@ document.querySelectorAll('#f-muse .opt').forEach(b=>b.onclick=()=>{curMuse=b.da
   function museText(){
     const y=view.getFullYear(), m=view.getMonth();
     const inMonth=posts.filter(p=>{const d=parse(p.date); return d.getFullYear()===y && d.getMonth()===m;})
-      .sort((a,b)=>a.date.localeCompare(b.date));
+      .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
     if(!inMonth.length) return null;
+    const posted=inMonth.filter(p=>p.status==='posted').length;
+    const byCat={};
+    inMonth.forEach(p=>{byCat[p.cat]=(byCat[p.cat]||0)+1;});
     const L=[];
-    L.push('【投稿の実行依頼】にゃんこぐらし不動産 大阪（@shoko_nyanko_osaka）');
-    L.push(`対象：${y}年${m+1}月　${inMonth.length}件`);
+    L.push('【にゃんこぐらし不動産 大阪｜投稿カレンダーの記録】');
+    L.push('アカウント：@shoko_nyanko_osaka');
+    L.push(`期間：${y}年${m+1}月　全${inMonth.length}件（投稿済み${posted}／予定${inMonth.length-posted}）`);
+    L.push('カレンダー：https://sichan0126-001.github.io/nyanko-post-calendar/');
     L.push('');
-    L.push('■ 守ること');
-    L.push('1. 投稿の直前に、中村さんの承認を取る。承認なしに投稿しない。');
-    L.push('2. 免許番号と本社所在地の定型文を、キャプションの末尾に必ず入れる。');
-    L.push('   宅地建物取引業 福岡県知事(2)第18981号／本社 福岡県糟屋郡新宮町大字相島776番地3');
-    L.push('3. 画像は自社撮影のものだけを使う。フリー素材・生成画像は使わない。');
-    L.push('4. 投稿したら、URLと投稿時刻を返す。');
-    L.push('5. 失敗したら、何が起きたかを書いて止まる。勝手に再試行しない。');
+    L.push('■ カテゴリ別の件数');
+    Object.entries(byCat).forEach(([k,v])=>{ L.push(`・${CATS[k].name}：${v}件`); });
     L.push('');
-    L.push('■ 投稿リスト');
+    L.push('■ 投稿一覧（日付／曜日／時間／カテゴリ／形式／状態）');
     let n=0;
     inMonth.forEach(p=>{
-      if(p.status==='skipped') return;
       n++;
       const d=parse(p.date);
+      const st = p.status==='posted'?'投稿済み':p.status==='skipped'?'スキップ':'予定';
       L.push('');
-      L.push(`${n}. ${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）／${CATS[p.cat].name}／${p.fmt}`);
+      L.push(`${n}. ${p.date}（${'日月火水木金土'[d.getDay()]}）${p.time||'19:00'}｜${CATS[p.cat].name}｜${p.fmt}｜${st}`);
       L.push(`   タイトル：${p.title||'(未設定)'}`);
-      L.push(`   キャプション：台本ファイルの該当ページから（末尾に定型文）`);
-      if(p.status==='posted') L.push(`   ※投稿済み${p.url?'（'+p.url+'）':''}。二重投稿しない。`);
+      if(p.url) L.push(`   投稿URL：${p.url}`);
       if(p.memo) L.push(`   メモ：${p.memo.replace(/\n/g,' / ')}`);
+      if(p.muse) L.push('   担当：Museに依頼');
     });
     L.push('');
-    L.push('■ 返してほしいもの：各投稿のURL、投稿時刻、エラーが出た場合はその内容');
+    L.push('■ 投稿のルール（毎回守る）');
+    L.push('1. 公開の直前に中村さんの承認を取る。承認なしに公開しない。');
+    L.push('2. キャプションの末尾に、免許番号と本社所在地の定型文を入れる。');
+    L.push('   宅地建物取引業 福岡県知事(2)第18981号／本社 福岡県糟屋郡新宮町大字相島776番地3');
+    L.push('3. CTAは「DM（猫部屋）」と「公式HPのリンク」の2つだけ。LINEは使わない。');
+    L.push('4. 画像は自社撮影のみ。フリー素材・生成画像は使わない。');
+    L.push('5. 投稿したら、URLと投稿日時を返す。失敗したら、何が起きたかを書いて止まる。');
+    L.push('');
+    L.push('■ 返してほしいもの：各投稿のURL、投稿日時、エラーが出た場合はその内容');
     return L.join('\n');
   }
 
@@ -496,8 +588,11 @@ document.querySelectorAll('#f-muse .opt').forEach(b=>b.onclick=()=>{curMuse=b.da
       L.push('BEGIN:VEVENT');
       L.push('UID:'+p.id+'-'+ds+'@nyanko-calendar');
       L.push('DTSTAMP:'+stamp);
-      L.push('DTSTART:'+ds+'T010000Z');
-      L.push('DTEND:'+ds+'T011500Z');
+      const st=new Date(p.date+'T'+(p.time||'19:00')+':00+09:00');
+      const en=new Date(st.getTime()+30*60000);
+      const u=d=>d.getUTCFullYear()+z(d.getUTCMonth()+1)+z(d.getUTCDate())+'T'+z(d.getUTCHours())+z(d.getUTCMinutes())+'00Z';
+      L.push('DTSTART:'+u(st));
+      L.push('DTEND:'+u(en));
       L.push('SUMMARY:'+sum);
       L.push('DESCRIPTION:'+desc);
       L.push('BEGIN:VALARM'); L.push('TRIGGER:-PT60M'); L.push('ACTION:DISPLAY'); L.push('DESCRIPTION:投稿の時間です'); L.push('END:VALARM');
@@ -507,6 +602,10 @@ document.querySelectorAll('#f-muse .opt').forEach(b=>b.onclick=()=>{curMuse=b.da
     download(`投稿予定 ${y}年${m+1}月.ics`, L.join('\r\n'), 'text/calendar;charset=utf-8');
   };
 
+  $('#q').oninput=e=>{ query=e.target.value.trim(); render(); };
+  $('#clearQ').onclick=()=>{ $('#q').value=''; query=''; render(); };
+
+  save();
   buildCatOpts(); renderLegend(); render();
 })();
 </script>
