@@ -113,10 +113,11 @@
   .today .acts{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
   .today .btn{padding:7px 13px;font-size:12.5px}
   .searchbar{display:flex;gap:8px;align-items:center;margin:14px 0 4px;flex-wrap:wrap}
-  .searchbar input{max-width:280px}
+  .searchbar input{max-width:280px;flex:1}
   .timeb{font-size:10.5px;color:var(--muted);margin-right:4px}
   .tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   @media(max-width:700px){
+    .searchbar input{max-width:none}
     .stats{grid-template-columns:repeat(2,1fr)}
     .cell{min-height:52px; padding:3px}
     .cell .d{font-size:10.5px; margin-bottom:2px}
